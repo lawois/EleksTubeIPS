@@ -60,9 +60,9 @@ public:
 private:
     std::function<void(bool)> changeCallback;
 
-	bool wasOff = true;
-	unsigned long resetTime;
-	bool forceOn = false;
+	volatile bool wasOff = true;
+	volatile unsigned long resetTime;
+	volatile bool forceOn = false;
 };
 
 #endif /* _IPS_SCREEN_SAVER_H_ */

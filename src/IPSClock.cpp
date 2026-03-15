@@ -222,11 +222,12 @@ void IPSClock::loop() {
             } else {
                 Serial.println("Bad display state for clock");
             }
+            tfts->release();
         } else {
+            tfts->claim();
             tfts->disableAllDisplays();
+            tfts->release();
         }
-
-        tfts->release();
 
         displayTimer.init(nowMs, tDelay);
     }
