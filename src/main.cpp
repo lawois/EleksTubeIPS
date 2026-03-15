@@ -530,7 +530,9 @@ void clockTaskFn(void *pArg) {
 		} else if (ipsClock->clockOn() && screenSaver->isOn()) {
 			switch(ScreenSaver::getScreenSaver()) {
 				case ScreenSaver::BLANK:
+					tfts->claim();
 					tfts->disableAllDisplays();
+					tfts->release();
 					break;
 				default:
 					runMatrixAnimation();
@@ -727,10 +729,6 @@ void broadcastUpdate(const BaseConfigItem& item) {
 }
 
 void updateValue(int screen, String pair) {
-	if (screen != 8) {
-		screenSaver->reset();
-	}
-
 	int index = pair.indexOf(':');
 	DEBUG(pair)
 	// _key has to hang around because key points to an internal data structure
@@ -762,6 +760,11 @@ void updateValue(int screen, String pair) {
 void handleWSMsg(AsyncWebSocketClient *client, char *data) {
 	String wholeMsg(data);
 	int code = wholeMsg.substring(0, wholeMsg.indexOf(':')).toInt();
+
+	// Any web UI interaction should reset the screensaver
+	if (screenSaver != NULL) {
+		screenSaver->reset();
+	}
 
 	if (code < 9) {
 		if (code < wsHandlers.length()) {
